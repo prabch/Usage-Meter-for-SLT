@@ -22,16 +22,9 @@ struct ContentView: View {
                 MainView(accessToken: accessToken ?? "", logoutAction: logout, requestedAccountID: $requestedAccountID)
             } else {
                 LoginView(loginAction: { token in
-                    print("ContentView: Login successful. Received token: \(token)")
+                    print("ContentView: Login successful.")
                     self.accessToken = token
                     self.isLoggedIn = true
-
-                    // Store accessToken securely in Keychain
-                    KeychainHelper.shared.save(token, forKey: AppConstants.Keys.accessToken)
-                    print("ContentView: Access token stored securely in shared Keychain.")
-                    
-                    // Reload widget timelines
-                    WidgetCenter.shared.reloadAllTimelines()
                 })
             }
         }
