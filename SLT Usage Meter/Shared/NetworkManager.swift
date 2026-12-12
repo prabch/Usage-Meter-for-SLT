@@ -95,11 +95,19 @@ class NetworkManager {
             let loginResponse = try JSONDecoder().decode(LoginResponse.self, from: data)
             
             // Save credentials securely in Keychain
-            KeychainHelper.shared.save(loginResponse.accessToken, forKey: AppConstants.Keys.accessToken)
+            let savedAccessToken = KeychainHelper.shared.save(loginResponse.accessToken, forKey: AppConstants.Keys.accessToken)
             if let newRefreshToken = loginResponse.refreshToken {
                 KeychainHelper.shared.save(newRefreshToken, forKey: AppConstants.Keys.refreshToken)
             }
-            KeychainHelper.shared.save(username, forKey: AppConstants.Keys.username)
+            let savedUsername = KeychainHelper.shared.save(username, forKey: AppConstants.Keys.username)
+            guard savedAccessToken && savedUsername else {
+                AuthLog.log("login aborted: failed to save credentials to keychain (accessToken=\(savedAccessToken), username=\(savedUsername))")
+                throw NSError(
+                    domain: "Keychain",
+                    code: -1,
+                    userInfo: [NSLocalizedDescriptionKey: "Unable to save login credentials to Keychain. Please try again."]
+                )
+            }
             UserDefaults(suiteName: AppConstants.suiteName)?.set(true, forKey: AppConstants.Keys.wasSignedIn)
             AuthLog.log("login OK; refreshToken \(loginResponse.refreshToken == nil ? "NOT returned" : "stored")")
             WidgetCenter.shared.reloadAllTimelines()

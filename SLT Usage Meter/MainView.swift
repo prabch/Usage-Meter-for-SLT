@@ -99,7 +99,13 @@ struct MainView: View {
                     errorMessage: errorMessage,
                     rawErrorResponse: rawErrorResponse,
                     lastUpdated: lastUpdated,
-                    retryAction: { fetchDataForSelectedAccount() },
+                    retryAction: {
+                        if selectedAccount == nil {
+                            initialFetch()
+                        } else {
+                            fetchDataForSelectedAccount()
+                        }
+                    },
                     refreshAction: refreshData
                 )
                 .tabItem {
@@ -133,7 +139,13 @@ struct MainView: View {
                 errorMessage: errorMessage,
                 rawErrorResponse: rawErrorResponse,
                 lastUpdated: lastUpdated,
-                retryAction: { fetchDataForSelectedAccount() },
+                retryAction: {
+                    if selectedAccount == nil {
+                        initialFetch()
+                    } else {
+                        fetchDataForSelectedAccount()
+                    }
+                },
                 refreshAction: refreshData
             )
             .tabItem {
@@ -298,7 +310,11 @@ struct MainView: View {
     // Async wrapper for pull-to-refresh
     private func refreshData() async {
         await withCheckedContinuation { continuation in
-            fetchDataForSelectedAccount(forceRefresh: true)
+            if selectedAccount == nil {
+                initialFetch()
+            } else {
+                fetchDataForSelectedAccount(forceRefresh: true)
+            }
             // Wait for loading to complete
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                 continuation.resume()
